@@ -1,0 +1,12 @@
+BDEPEND=app-text/scdoc test? ( dev-util/bats )
+DEFINED_PHASES=compile install postinst test
+DESCRIPTION=Reference implementation of the proposed XDG Default Terminal Execution spec
+EAPI=8
+HOMEPAGE=https://github.com/Vladimir-csp/xdg-terminal-exec
+IUSE=test
+KEYWORDS=~amd64 ~arm64 ~x86
+LICENSE=GPL-3+
+RESTRICT=!test? ( test )
+SLOT=0
+SRC_URI=https://github.com/Vladimir-csp/xdg-terminal-exec/archive/refs/tags/v0.14.4.tar.gz -> xdg-terminal-exec-0.14.4.tar.gz
+_md5_=eada7df4ab8a291eec18f0571f0ff48c

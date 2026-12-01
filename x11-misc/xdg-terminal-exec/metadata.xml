@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>pm@gart.xyz</email>
+		<name>Artem Grishin</name>
+	</maintainer>
+	<longdescription>
+		xdg-terminal-exec launches the user's preferred terminal emulator,
+		selected via desktop entries and xdg-terminals.list configuration
+		files, following the proposed XDG Default Terminal Execution
+		Specification. It is a POSIX shell script with no runtime
+		dependencies beyond the base system.
+	</longdescription>
+	<upstream>
+		<remote-id type="github">Vladimir-csp/xdg-terminal-exec</remote-id>
+		<bugs-to>https://github.com/Vladimir-csp/xdg-terminal-exec/issues</bugs-to>
+	</upstream>
+</pkgmetadata>
