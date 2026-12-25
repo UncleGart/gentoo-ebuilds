@@ -54,7 +54,7 @@ ADDONS_SRC=(
 	# not packaged in Gentoo, https://github.com/serge-sans-paille/frozen
 	"${ADDONS_URI}/frozen-1.2.0.tar.gz"
 	# not packaged in Gentoo, https://skia.org/
-	"${ADDONS_URI}/skia-m147-ad8ecedbfdef9f4ae4b1e73347b6dd56e6637d38.tar.xz"
+	"${ADDONS_URI}/skia-m150-31238c6efe24011a423df82c2816876f700cf58b.tar.xz"
 
 	"base? (
 		${ADDONS_URI}/ba2930200c9f019c2d93a8c88c651a0f-flow-engine-0.9.4.zip
@@ -143,7 +143,7 @@ COMMON_DEPEND="${PYTHON_DEPS}
 	dev-libs/icu:=
 	dev-libs/libassuan:=
 	dev-libs/libgpg-error
-	>=dev-libs/liborcus-0.21.0:0/0.21
+	>=dev-libs/liborcus-0.22.0:0/0.22
 	dev-libs/librevenge
 	dev-libs/libxml2:=
 	dev-libs/libxslt
@@ -157,13 +157,14 @@ COMMON_DEPEND="${PYTHON_DEPS}
 	media-gfx/graphite2
 	media-libs/fontconfig
 	>=media-libs/freetype-2.11.0-r1:2
-	>=media-libs/harfbuzz-5.1.0:=[graphite,icu]
+	>=media-libs/harfbuzz-14.3.0:=[graphite,icu]
 	media-libs/lcms:2
 	>=media-libs/libcdr-0.1.0
 	media-libs/libeot
 	>=media-libs/libepoxy-1.3.1
 	>=media-libs/libfreehand-0.1.0
 	media-libs/libjpeg-turbo:=
+	>=media-libs/libjxl-0.13.0
 	media-libs/libpagemaker
 	>=media-libs/libpng-1.4:0=
 	>=media-libs/libvisio-0.1.0
@@ -234,7 +235,7 @@ DEPEND="${COMMON_DEPEND}
 	dev-perl/Archive-Zip
 	>=dev-util/cppunit-1.14.0
 	>=dev-util/gperf-3.1
-	dev-util/mdds:1/3.0
+	dev-util/mdds:1/4.0
 	media-libs/glm
 	x11-base/xorg-proto
 	x11-libs/libXt
@@ -289,7 +290,7 @@ PATCHES=(
 	#"${FILESDIR}/${PN}-24.2-qtdetect.patch"
 	"${FILESDIR}/${PN}-25.2-cflags.patch"
 	#"${FILESDIR}/${PN}-26.2.4.2-poppler-26.06.0.patch"
-	# box2d-3.1.1 workaround patch
+	# >box2d-3.1.0 workaround patch
 	"${FILESDIR}/box2d-3.1.1.patch"
 	# x32 ABI
 	"${FILESDIR}/${PN}-x32-configure.patch"
