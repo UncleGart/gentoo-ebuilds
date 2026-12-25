@@ -1,0 +1,33 @@
+--- a/blake3-1.8.7/build.rs
++++ b/blake3-1.8.7/build.rs
+@@ -47,6 +47,12 @@
+     target_components()[0] == "x86_64"
+ }
+ 
++// The x32 ABI: x86_64 instructions with 32-bit pointers. The assembly reads
++// arrays of 64-bit pointers, so it can't be used there; the intrinsics can.
++fn is_x32() -> bool {
++    is_x86_64() && env::var("CARGO_CFG_TARGET_POINTER_WIDTH").unwrap() == "32"
++}
++
+ fn is_windows_target() -> bool {
+     env::var("CARGO_CFG_TARGET_OS").unwrap() == "windows"
+ }
+@@ -342,7 +348,7 @@
+ 
+     if is_x86_64() || is_x86_32() {
+         let support = c_compiler_support();
+-        if is_x86_32() || should_prefer_intrinsics() || is_pure() || support == NoCompiler {
++        if is_x86_32() || is_x32() || should_prefer_intrinsics() || is_pure() || support == NoCompiler {
+             build_sse2_sse41_avx2_rust_intrinsics();
+         } else {
+             // We assume that all C compilers can assemble SSE4.1 and AVX2. We
+@@ -352,7 +358,7 @@
+ 
+         if is_pure() || support == NoCompiler || support == NoAVX512 {
+             // The binary will not include any AVX-512 code.
+-        } else if is_x86_32() || should_prefer_intrinsics() {
++        } else if is_x86_32() || is_x32() || should_prefer_intrinsics() {
+             build_avx512_c_intrinsics();
+         } else {
+             build_avx512_assembly();

@@ -1,0 +1,30 @@
+--- a/aws-lc-sys-0.47.0/aws-lc/crypto/rand_extra/getrandom_fillin.h
++++ b/aws-lc-sys-0.47.0/aws-lc/crypto/rand_extra/getrandom_fillin.h
+@@ -11,7 +11,10 @@
+ #if defined(OPENSSL_RAND_URANDOM) && defined(OPENSSL_LINUX)
+ #include <sys/syscall.h>
+ 
+-#if defined(OPENSSL_X86_64)
++#if defined(OPENSSL_X86_64) && defined(__ILP32__)
++// x32 system calls have __X32_SYSCALL_BIT set.
++#define EXPECTED_NR_getrandom (0x40000000 + 318)
++#elif defined(OPENSSL_X86_64)
+ #define EXPECTED_NR_getrandom 318
+ #elif defined(OPENSSL_X86)
+ #define EXPECTED_NR_getrandom 355
+--- a/aws-lc-sys-0.47.0/aws-lc/include/openssl/target.h
++++ b/aws-lc-sys-0.47.0/aws-lc/include/openssl/target.h
+@@ -248,6 +248,13 @@
+ #define OPENSSL_ASM_INCOMPATIBLE
+ #endif
+ 
++// The x86_64 assembly (perlasm, s2n-bignum, mlkem/mldsa-native) and its C glue
++// assume the LP64 ABI: 64-bit |BN_ULONG| limbs, |size_t| and pointers. The x32
++// ABI (__x86_64__ with __ILP32__) has 32-bit ones, so use the portable C code.
++#if defined(OPENSSL_X86_64) && defined(__ILP32__)
++#define OPENSSL_ASM_INCOMPATIBLE
++#endif
++
+ #if defined(OPENSSL_ASM_INCOMPATIBLE)
+ #undef OPENSSL_ASM_INCOMPATIBLE
+ #if !defined(OPENSSL_NO_ASM)
