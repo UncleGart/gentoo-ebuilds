@@ -1,0 +1,16 @@
+Fix futex timeouts on the x32 ABI.
+
+x32 has 32-bit longs, but SYS_futex expects a timespec with 64-bit fields.
+
+--- a/absl/synchronization/internal/futex.h
++++ b/absl/synchronization/internal/futex.h
+@@ -81,6 +81,9 @@
+ #if defined(SYS_futex_time64) && !defined(SYS_futex)
+ #define SYS_futex SYS_futex_time64
+ using FutexTimespec = struct timespec;
++#elif defined(__x86_64__) && defined(__ILP32__)
++// x32 has 32-bit longs, but its system calls take 64-bit timespec fields.
++using FutexTimespec = struct timespec;
+ #else
+ // Some libc implementations have switched to an unconditional 64-bit `time_t`
+ // definition. This means that `struct timespec` may not match the layout

@@ -1,0 +1,25 @@
+Fix building symbolize_test on the x32 ABI.
+
+Pointers are 32-bit there, so "leaq" does not accept the output register.
+Without the suffix, the assembler takes the size from the register.
+
+--- a/absl/debugging/symbolize_test.cc
++++ b/absl/debugging/symbolize_test.cc
+@@ -449,7 +449,7 @@
+ #if defined(__i386__)
+   __asm__ __volatile__("call 1f;\n 1: pop %[PC]" : [PC] "=r"(pc));
+ #elif defined(__x86_64__)
+-  __asm__ __volatile__("leaq 0(%%rip),%[PC];\n" : [PC] "=r"(pc));
++  __asm__ __volatile__("lea 0(%%rip),%[PC];\n" : [PC] "=r"(pc));
+ #endif
+   return pc;
+ }
+@@ -459,7 +459,7 @@
+ #if defined(__i386__)
+   __asm__ __volatile__("call 1f;\n 1: pop %[PC]" : [PC] "=r"(pc));
+ #elif defined(__x86_64__)
+-  __asm__ __volatile__("leaq 0(%%rip),%[PC];\n" : [PC] "=r"(pc));
++  __asm__ __volatile__("lea 0(%%rip),%[PC];\n" : [PC] "=r"(pc));
+ #endif
+   return pc;
+ }
