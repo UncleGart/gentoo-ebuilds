@@ -318,26 +318,18 @@ pkg_setup() {
 
 	#export LIBGIT2_NO_PKG_CONFIG=1 #749381
 	if tc-is-cross-compiler; then
-		export PKG_CONFIG_ALLOW_CROSS=1
-		export PKG_CONFIG_PATH="${ROOT}/usr/$(get_libdir)/pkgconfig"
-		export OPENSSL_INCLUDE_DIR="${ROOT}/usr/include"
-		export OPENSSL_LIB_DIR="${ROOT}/usr/$(get_libdir)"
+		use system-llvm && die "USE=system-llvm not allowed when cross-compiling"
+		local cross_llvm_target="$(llvm_tuple_to_target "${CBUILD}")"
+		use "llvm_targets_${cross_llvm_target}" || \
+			die "Must enable LLVM_TARGETS=${cross_llvm_target} matching CBUILD=${CBUILD} when cross-compiling"
 	fi
 
-	if use system-bootstrap; then
-		export CARGO="/usr/bin/cargo"
-		export RUSTC="/usr/bin/rustc"
-	else
-		rust_pkg_setup
-	fi
+	rust_pkg_setup
 
 	if use system-llvm; then
 		llvm-r2_pkg_setup
 
 		local llvm_config="$(get_llvm_prefix)/bin/llvm-config"
-		if use abi_x86_x32; then
-			llvm_config="$(get_llvm_prefix)/bin/x86_64-pc-linux-gnux32-llvm-config"
-		fi
 		# ebuild ... protection (developers)
 		[[ -x "${llvm_config}" ]] || die "system-llvm selected but llvm-config is unavailable: ${llvm_config}"
 		local llvm_libdir="$(${llvm_config} --libdir)"
@@ -421,7 +413,7 @@ src_prepare() {
 		"${FILESDIR}"/0001-Let-environment-variables-override-some-default-CPUs.patch
 		"${FILESDIR}"/0003-bootstrap-Workaround-for-system-stage0.patch
 		"${FILESDIR}"/0004-compiler-Change-LLVM-targets.patch
-		"${FILESDIR}"/1.99.0-compiler-musl-dynamic-linking.patch
+		"${FILESDIR}"/0006-compiler-Use-target-specific-GCC-linkers.patch
 		"${FILESDIR}"/1.100.0-llvm23-hasfeature-nonfatal.patch
 		"${FILESDIR}"/1.100.0-x32-unwinder-private-data-size.patch
 		"${FILESDIR}"/rustc-1.99.0-unbundle-sqlite.patch
@@ -529,7 +521,7 @@ src_configure() {
 	use clippy && tools+=',"clippy"'
 	use rustfmt && tools+=',"rustfmt"'
 	use rust-analyzer && tools+=',"rust-analyzer","rust-analyzer-proc-macro-srv"'
-	use rust-src && tools+=',"src"'
+	use rust-src && tools+=',"rust-src"'
 
 	if [[ ${PV} == *9999* ]]; then
 		use miri && tools+=',"miri"'
@@ -671,10 +663,7 @@ src_configure() {
 		$(if use lto && tc-is-clang && ! tc-ld-is-mold; then
 			echo "bootstrap-override-lld = true"
 		fi)
-		# only deny warnings if doc+wasm are NOT requested, documenting stage0 wasm std fails without it
-		# https://github.com/rust-lang/rust/issues/74976
-		# https://github.com/rust-lang/rust/issues/76526
-		deny-warnings = $(usex rust_sysroots_wasm $(usex doc false true) true)
+		deny-warnings = false
 		backtrace-on-ice = true
 		jemalloc = false
 		# See https://github.com/rust-lang/rust/issues/121124
